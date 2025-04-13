@@ -23,11 +23,18 @@ type dbConfig struct {
 	maxIdleTime  string
 }
 
+type fileUploadConfig struct {
+	urlEndpoint string
+	privateKey  string
+	publicKey   string
+}
+
 type config struct {
-	addr  string
-	db    dbConfig
-	env   string
-	oAuth *oauth2.Config
+	addr       string
+	db         dbConfig
+	env        string
+	oAuth      *oauth2.Config
+	fileUpload fileUploadConfig
 }
 
 type application struct {
@@ -72,6 +79,15 @@ func (app *application) mount() http.Handler {
 				r.Use(app.adminAuthMiddleware)
 				r.Post("/logout", app.adminLogoutHandler)
 			})
+		})
+
+		r.Route("/event", func(r chi.Router) {
+			r.Group(func(r chi.Router) {
+				r.Use(app.fileUploadMiddleware)
+				r.Post("/", app.createEventHandler)
+			})
+
+			r.Get("/{id}", app.getEventsHandler)
 		})
 	})
 

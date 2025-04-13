@@ -4,10 +4,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 
 	"github.com/eclairjit/event-sphere/core-server/internal/store"
 	"github.com/eclairjit/event-sphere/core-server/pkg/token"
+	"github.com/eclairjit/event-sphere/core-server/pkg/utils"
+)
+
+const (
+	MAX_FILE_UPLOAD_SIZE = 10 << 20 // 10MB
 )
 
 func (app *application) adminAuthMiddleware(next http.Handler) http.Handler {
@@ -106,5 +112,46 @@ func (app *application) adminAuthMiddleware(next http.Handler) http.Handler {
 		ctx := context.WithValue(r.Context(), adminCtxKey, admin)
 
 		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+func (app *application) fileUploadMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// limit the file upload size to 10MB
+		r.ParseMultipartForm(MAX_FILE_UPLOAD_SIZE)
+
+		file, handler, err := r.FormFile("banner_pic")
+
+		if err != nil {
+			app.badRequestResponse(w, r, fmt.Errorf("error extracting file: %w", err))
+			return
+		}
+
+		if file == nil {
+			app.badRequestResponse(w, r, fmt.Errorf("banner pic is required"))
+			return
+		}
+
+		defer file.Close()
+
+		// logs
+		log.Printf("Uploaded File: %+v\n", handler.Filename)
+		log.Printf("File Size: %+v\n", handler.Size)
+		log.Printf("MIME Header: %+v\n", handler.Header)
+
+		imageUrl, err := utils.UploadFile(r.Context(), file, handler.Filename, app.config.fileUpload.urlEndpoint, app.config.fileUpload.privateKey, app.config.fileUpload.publicKey)
+
+		switch {
+		case err == utils.ErrInvalidFileType:
+			app.badRequestResponse(w, r, fmt.Errorf("invalid file type: %w", err))
+		default:
+			app.internalServerError(w, r, fmt.Errorf("error uploading file: %w", err))
+		}
+
+		ctx := context.WithValue(r.Context(), fileCtxKey, imageUrl)
+		r = r.WithContext(ctx)
+
+		next.ServeHTTP(w, r)
+
 	})
 }

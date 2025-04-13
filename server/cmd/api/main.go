@@ -34,6 +34,11 @@ func main() {
 			Scopes:       []string{"profile", "email"},
 			Endpoint:     google.Endpoint,
 		},
+		fileUpload: fileUploadConfig{
+			urlEndpoint: env.GetString("FILE_UPLOAD_URL_ENDPOINT", ""),
+			privateKey:  env.GetString("FILE_UPLOAD_PRIVATE_KEY", ""),
+			publicKey:   env.GetString("FILE_UPLOAD_PUBLIC_KEY", ""),
+		},
 	}
 
 	db, err := db.New(
