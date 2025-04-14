@@ -1,12 +1,25 @@
 import { Calendar } from "lucide-react";
 import Button from "./Button.tsx";
 import { useAuth0 } from "@auth0/auth0-react";
+import { useEffect } from "react";
+// import { googleLogout, useGoogleLogin } from "@react-oauth/google";
+// import useClient from "../store/client.ts";
 
 function Navbar() {
 	const { loginWithRedirect, logout, isAuthenticated, user } = useAuth0();
 
+	// const { isAuthenticated, setIsAuthenticated } = useClient();
+
+	// const googleLogin = useGoogleLogin({
+	// 	onSuccess: (tokenResponse) => {
+	// 		console.log(tokenResponse);
+	// 	},
+	// });
+
 	const loginClient = () => {
 		loginWithRedirect();
+		// googleLogin();
+		// setIsAuthenticated(true);
 	};
 
 	const logoutClient = () => {
@@ -16,7 +29,15 @@ function Navbar() {
 				returnTo: window.location.origin + "/client",
 			},
 		});
+
+		// googleLogout();
+		// setIsAuthenticated(false);
+		// console.log("Client logged out");
 	};
+
+	useEffect(() => {
+		isAuthenticated ? console.log(user) : null;
+	}, [isAuthenticated]);
 
 	return (
 		<header className="sticky top-0 z-50 w-full border-b bg-white shadow-sm">

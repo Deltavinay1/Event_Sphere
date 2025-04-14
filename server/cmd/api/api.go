@@ -81,6 +81,10 @@ func (app *application) mount() http.Handler {
 			})
 		})
 
+		r.Route("/client", func(r chi.Router) {
+			r.Get("/", app.clientLoginHandler)
+		})
+
 		r.Route("/event", func(r chi.Router) {
 			r.Group(func(r chi.Router) {
 				r.Use(app.fileUploadMiddleware)

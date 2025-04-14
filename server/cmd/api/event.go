@@ -20,7 +20,7 @@ func getFileUrlFromCtx(r *http.Request) string {
 	return url
 }
 
-type CreateEventPayload struct {
+type createEventPayload struct {
 	Title                    string  `json:"title"`
 	Description              string  `json:"description"`
 	Location                 string  `json:"location"`
@@ -37,7 +37,7 @@ type CreateEventPayload struct {
 }
 
 func (app *application) createEventHandler(w http.ResponseWriter, r *http.Request) {
-	var payload CreateEventPayload
+	var payload createEventPayload
 
 	ctx := r.Context()
 

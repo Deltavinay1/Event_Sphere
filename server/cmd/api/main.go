@@ -28,9 +28,9 @@ func main() {
 		},
 		env: env.GetString("ENV", "development"),
 		oAuth: &oauth2.Config{
-			ClientID:     env.GetString("GOOGLE_CLIENT_ID", ""),
-			ClientSecret: env.GetString("GOOGLE_CLIENT_SECRET", ""),
-			RedirectURL:  env.GetString("GOOGLE_REDIRECT_URL", ""),
+			ClientID:     env.GetString("OAUTH_CLIENT_ID", ""),
+			ClientSecret: env.GetString("OAUTH_CLIENT_SECRET", ""),
+			RedirectURL:  env.GetString("OAUTH_REDIRECT_URL", ""),
 			Scopes:       []string{"profile", "email"},
 			Endpoint:     google.Endpoint,
 		},

@@ -1,12 +1,29 @@
 import React from "react";
 import { Calendar, MapPin, Users, Share2, Star } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
+// import { useGoogleLogin, TokenResponse } from "@react-oauth/google";
+// import useClient from "../store/client.ts";
+// import apiClient from "../api/index.ts";
+// import { useNavigate } from "react-router";
 
 const LandingPage: React.FC = () => {
+	// const { setIsAuthenticated } = useClient();
+	// const navigate = useNavigate();
+
 	const { loginWithRedirect } = useAuth0();
+
+	// const googleLogin = useGoogleLogin({
+	// 	onSuccess: async (tokenResponse: TokenResponse) => {
+	// 		console.log(tokenResponse);
+	// 		await apiClient.getTokenResponse(tokenResponse.access_token);
+	// 	},
+	// });
 
 	const loginClient = () => {
 		loginWithRedirect();
+		// googleLogin();
+		// setIsAuthenticated(true);
+		// navigate("/create-event");
 	};
 
 	const features = [
