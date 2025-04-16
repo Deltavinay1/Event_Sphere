@@ -26,7 +26,9 @@ interface Event {
 }
 
 const AdminEventDashboard: React.FC = () => {
-	const [activeTab, setActiveTab] = useState<"approved" | "rejected" | "pending">("pending");
+	const [activeTab, setActiveTab] = useState<
+		"approved" | "rejected" | "pending"
+	>("pending");
 	const [events, setEvents] = useState<Event[]>([]);
 	const navigate = useNavigate();
 
@@ -96,12 +98,12 @@ const AdminEventDashboard: React.FC = () => {
 
 	useEffect(() => {
 		// Load events from localStorage or initialize with default events
-		const savedEvents = localStorage.getItem('adminEvents');
+		const savedEvents = localStorage.getItem("adminEvents");
 		if (savedEvents) {
 			setEvents(JSON.parse(savedEvents));
 		} else {
 			setEvents(initialEvents);
-			localStorage.setItem('adminEvents', JSON.stringify(initialEvents));
+			localStorage.setItem("adminEvents", JSON.stringify(initialEvents));
 		}
 	}, []);
 
@@ -121,7 +123,9 @@ const AdminEventDashboard: React.FC = () => {
 				<div className="flex mb-8 border-b">
 					<button
 						className={`px-4 py-2 flex items-center ${
-							activeTab === "pending" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"
+							activeTab === "pending"
+								? "border-b-2 border-blue-600 text-blue-600"
+								: "text-gray-600"
 						}`}
 						onClick={() => setActiveTab("pending")}
 					>
@@ -129,7 +133,9 @@ const AdminEventDashboard: React.FC = () => {
 					</button>
 					<button
 						className={`px-4 py-2 flex items-center ${
-							activeTab === "approved" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"
+							activeTab === "approved"
+								? "border-b-2 border-blue-600 text-blue-600"
+								: "text-gray-600"
 						}`}
 						onClick={() => setActiveTab("approved")}
 					>
@@ -137,7 +143,9 @@ const AdminEventDashboard: React.FC = () => {
 					</button>
 					<button
 						className={`px-4 py-2 flex items-center ${
-							activeTab === "rejected" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"
+							activeTab === "rejected"
+								? "border-b-2 border-blue-600 text-blue-600"
+								: "text-gray-600"
 						}`}
 						onClick={() => setActiveTab("rejected")}
 					>
