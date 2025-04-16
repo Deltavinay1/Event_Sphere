@@ -20,7 +20,7 @@ import conf from "../config/config";
 import { toast } from "sonner";
 import { useAuth0 } from "@auth0/auth0-react";
 import apiClient from "../api/index.ts";
-import { set } from "react-hook-form";
+// import { set } from "react-hook-form";
 
 type Position = {
 	lat: number;
@@ -30,12 +30,13 @@ type Position = {
 const EventCreationForm: React.FC = () => {
 	// state and asetting function to store and change the current form data
 	const [formData, setFormData] = useState<Event>({
-		event_id: -1,
+		id: -1,
 		title: "",
 		description: "",
 		location: "",
 		event_time: new Date(),
 		duration_in_minutes: 60,
+		status: "draft",
 		category: Category.Other,
 		booking_price: 0,
 	});
@@ -185,7 +186,7 @@ const EventCreationForm: React.FC = () => {
 				toast.success("Event created successfully!");
 
 				setFormData({
-					event_id: -1,
+					id: -1,
 					title: "",
 					description: "",
 					location: "",

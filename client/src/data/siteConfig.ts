@@ -56,7 +56,7 @@ export type Event = {
 	banner_pic?: string | File;
 	organisation?: string;
 	creator_id?: number;
-	status: "draft" | "published" | "cancelled";
+	status?: "draft" | "published" | "cancelled";
 	contact_person_name?: string;
 	contact_person_phone_number?: string;
 };

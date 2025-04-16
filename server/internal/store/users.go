@@ -95,6 +95,10 @@ func (s *UserStore) GetByID(ctx context.Context, id int64) (*User, error) {
 	)
 
 	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, ErrNotFound
+		}
+
 		return nil, err
 	}
 
@@ -121,6 +125,10 @@ func (s *UserStore) GetByEmail(ctx context.Context, email string) (*User, error)
 	)
 
 	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, ErrNotFound
+		}
+
 		return nil, err
 	}
 
@@ -144,3 +152,5 @@ func (s *UserStore) Delete(ctx context.Context, id int64) error {
 
 	return nil
 }
+
+// https://www.google.co.in/maps/place/Indian+Institute+of+Technology+(Indian+School+of+Mines),+Dhanbad

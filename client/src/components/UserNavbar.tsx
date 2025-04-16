@@ -1,18 +1,69 @@
+import { useEffect } from "react";
 import { Calendar } from "lucide-react";
 import Button from "./Button.tsx";
 import { useAuth0 } from "@auth0/auth0-react";
+import { toast } from "sonner";
+import apiClient, { UserLoginPayload } from "../api/index.ts";
 
 function Navbar() {
-	const { loginWithRedirect, logout, isAuthenticated, user } = useAuth0();
+	const { loginWithPopup, logout, isAuthenticated, user } = useAuth0();
 
 	const loginUser = () => {
-		loginWithRedirect();
+		loginWithPopup();
 	};
 
-	const logoutUser = () => {
+	const logoutUser = async () => {
 		console.log(`Logging out user: ${user}`);
-		logout();
+
+		apiClient.User.logout()
+			.then(() => {
+				logout({
+					logoutParams: {
+						returnTo: window.location.origin,
+					},
+				});
+			})
+			.catch((error) => {
+				toast.error("Logout failed");
+				console.error("Error logging out:", error);
+			});
 	};
+
+	useEffect(() => {
+		if (!isAuthenticated) {
+			return;
+		}
+
+		const loginUser = async () => {
+			if (!user || !user.email || !user.name) {
+				return;
+			}
+
+			const payload: UserLoginPayload = {
+				email: user.email,
+				full_name: user.name,
+				profile_pic: user.picture || "",
+			};
+
+			apiClient.User.login(payload)
+				.then(() => {
+					toast.success("Login successful");
+					console.log("User logged in successfully");
+				})
+				.catch((error) => {
+					console.error("Error logging in:", error);
+					toast.error("Login failed");
+
+					logout({
+						logoutParams: {
+							returnTo: window.location.origin,
+						},
+					});
+				});
+		};
+
+		loginUser();
+	}, [isAuthenticated]);
 
 	return (
 		<header className="sticky top-0 z-50 w-full border-b bg-white shadow-sm">
@@ -51,7 +102,7 @@ function Navbar() {
 							Log Out
 						</button>
 					)}
-					<Button>Get Started</Button>
+					<Button onClick={loginUser}>Get Started</Button>
 				</div>
 			</div>
 		</header>

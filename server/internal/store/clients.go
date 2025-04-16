@@ -107,6 +107,10 @@ func (s *ClientStore) GetByID(ctx context.Context, id int64) (*Client, error) {
 	)
 
 	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, ErrNotFound
+		}
+
 		return nil, err
 	}
 
@@ -136,6 +140,10 @@ func (s *ClientStore) GetByEmail(ctx context.Context, email string) (*Client, er
 	)
 
 	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, ErrNotFound
+		}
+
 		return nil, err
 	}
 
