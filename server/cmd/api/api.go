@@ -82,11 +82,26 @@ func (app *application) mount() http.Handler {
 		})
 
 		r.Route("/client", func(r chi.Router) {
-			r.Get("/", app.clientLoginHandler)
+			r.Post("/", app.clientLoginHandler)
+
+			r.Group(func(r chi.Router) {
+				r.Use(app.clientAuthMiddleware)
+				r.Post("/logout", app.clientLogoutHandler)
+			})
+		})
+
+		r.Route("/user", func(r chi.Router) {
+			r.Post("/", app.userLoginHandler)
+
+			r.Group(func(r chi.Router) {
+				r.Use(app.userAuthMiddleware)
+				r.Post("/logout", app.userLogoutHandler)
+			})
 		})
 
 		r.Route("/event", func(r chi.Router) {
 			r.Group(func(r chi.Router) {
+				r.Use(app.clientAuthMiddleware)
 				r.Use(app.fileUploadMiddleware)
 				r.Post("/", app.createEventHandler)
 			})

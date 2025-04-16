@@ -1,16 +1,21 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Calendar, MapPin, Users, Share2, Star } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 // import { useGoogleLogin, TokenResponse } from "@react-oauth/google";
 // import useClient from "../store/client.ts";
-// import apiClient from "../api/index.ts";
-// import { useNavigate } from "react-router";
+import apiClient, { LoginPayload } from "../api/index.ts";
+import { useNavigate } from "react-router";
+import { toast } from "sonner";
+import { useRole } from "../store/index.ts";
+import { Role } from "../data/siteConfig.ts";
+import { set } from "react-hook-form";
 
 const LandingPage: React.FC = () => {
 	// const { setIsAuthenticated } = useClient();
-	// const navigate = useNavigate();
+	const navigate = useNavigate();
+	const { setRole } = useRole();
 
-	const { loginWithRedirect } = useAuth0();
+	const { loginWithPopup, isAuthenticated, user, logout } = useAuth0();
 
 	// const googleLogin = useGoogleLogin({
 	// 	onSuccess: async (tokenResponse: TokenResponse) => {
@@ -20,7 +25,8 @@ const LandingPage: React.FC = () => {
 	// });
 
 	const loginClient = () => {
-		loginWithRedirect();
+		loginWithPopup();
+		// loginWithRedirect();
 		// googleLogin();
 		// setIsAuthenticated(true);
 		// navigate("/create-event");
@@ -69,6 +75,48 @@ const LandingPage: React.FC = () => {
 			rating: 5,
 		},
 	];
+
+	useEffect(() => {
+		if (!isAuthenticated) {
+			return;
+		}
+
+		const loginClient = async () => {
+			if (!user || !user.email || !user.name) {
+				return;
+			}
+
+			const payload: LoginPayload = {
+				email: user.email,
+				full_name: user.name,
+				profile_pic: user.picture || "",
+			};
+
+			await apiClient.Client.login(payload);
+		};
+
+		loginClient()
+			.then(() => {
+				setRole(Role.Client);
+				navigate("/client/create-event");
+			})
+			.catch((error) => {
+				toast.error("Login failed");
+				console.error("Login failed:", error);
+				logout({
+					logoutParams: {
+						returnTo: window.location.origin + "/client",
+					},
+				});
+				setRole(null);
+			});
+	}, [isAuthenticated]);
+
+	useEffect(() => {
+		if (isAuthenticated) {
+			navigate("/client/create-event");
+		}
+	}, []);
 
 	return (
 		<div className="bg-gray-50 min-h-screen">

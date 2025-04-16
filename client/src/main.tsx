@@ -10,6 +10,8 @@ import {
 	ClientLandingPage,
 	AdminLoginPage,
 	EventManagementDashboard,
+	EventDetails,
+	EventDetailsForClient,
 } from "./pages/index.ts";
 import Test from "./pages/Test.tsx";
 import conf from "./config/config.ts";
@@ -34,6 +36,9 @@ createRoot(document.getElementById("root")!).render(
 
 						<Route path="" element={<ClientBase />}>
 							<Route path="create-event" element={<CreateEvent />} />
+							<Route path="event-details" element={<Base />}>
+								<Route path=":eventId" element={<EventDetailsForClient />} />
+							</Route>
 						</Route>
 					</Route>
 
@@ -41,6 +46,11 @@ createRoot(document.getElementById("root")!).render(
 					<Route path="admin/" element={<Base />}>
 						<Route path="" element={<AdminLoginPage />} />
 						<Route path="dashboard" element={<EventManagementDashboard />} />
+					</Route>
+
+					{/* event routes */}
+					<Route path="event/" element={<Base />}>
+						<Route path=":eventId" element={<EventDetails />} />
 					</Route>
 				</Route>
 			</Routes>

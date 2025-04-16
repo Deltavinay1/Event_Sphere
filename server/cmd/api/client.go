@@ -43,6 +43,56 @@ func (app *application) clientLoginHandler(w http.ResponseWriter, r *http.Reques
 		ProfilePic: payload.ProfilePic,
 	}
 
+	// check if the client already exists
+	existingClient, err := app.store.Clients.GetByEmail(ctx, client.Email)
+
+	if err != nil {
+		if err != store.ErrNotFound {
+			app.internalServerError(w, r, fmt.Errorf("failed to get client by email: %w", err))
+			return
+		}
+	}
+
+	if existingClient != nil {
+		accesToken, err := app.tokenManager.GenerateToken(token.ACCESS, existingClient.Email)
+
+		if err != nil {
+			app.internalServerError(w, r, fmt.Errorf("failed to generate access token: %w", err))
+			return
+		}
+
+		refreshToken, err := app.tokenManager.GenerateToken(token.REFRESH, existingClient.Email)
+
+		if err != nil {
+			app.internalServerError(w, r, fmt.Errorf("failed to generate refresh token: %w", err))
+			return
+		}
+
+		existingClient.RefreshToken = refreshToken
+
+		if err := app.store.Clients.Update(ctx, existingClient); err != nil {
+			app.internalServerError(w, r, fmt.Errorf("failed to update client: %w", err))
+			return
+		}
+
+		if err := setCookie(w, "access_token", accesToken, token.ACCESS); err != nil {
+			app.internalServerError(w, r, fmt.Errorf("failed to set access token cookie: %w", err))
+			return
+		}
+
+		if err := setCookie(w, "refresh_token", refreshToken, token.REFRESH); err != nil {
+			app.internalServerError(w, r, fmt.Errorf("failed to set refresh token cookie: %w", err))
+			return
+		}
+
+		if err := app.jsonResponse(w, http.StatusOK, existingClient); err != nil {
+			app.internalServerError(w, r, fmt.Errorf("failed to send json response: %w", err))
+			return
+		}
+
+		return
+	}
+
 	if err := app.store.Clients.Create(ctx, client); err != nil {
 		app.internalServerError(w, r, err)
 		return
@@ -95,6 +145,30 @@ func (app *application) clientLoginHandler(w http.ResponseWriter, r *http.Reques
 		ProfilePic: client.ProfilePic,
 		CreatedAt:  client.CreatedAt,
 	}); err != nil {
+		app.internalServerError(w, r, fmt.Errorf("failed to send json response: %w", err))
+		return
+	}
+}
+
+func (app *application) clientLogoutHandler(w http.ResponseWriter, r *http.Request) {
+	client := getClientFromCtx(r)
+
+	if client == nil {
+		app.unauthorizedResponse(w, r, fmt.Errorf("client not found"))
+		return
+	}
+
+	client.RefreshToken = ""
+
+	if err := app.store.Clients.Update(r.Context(), client); err != nil {
+		app.internalServerError(w, r, fmt.Errorf("failed to update client: %w", err))
+		return
+	}
+
+	clearCookie(w, "access_token")
+	clearCookie(w, "refresh_token")
+
+	if err := app.jsonResponse(w, http.StatusOK, "client logged out successfully"); err != nil {
 		app.internalServerError(w, r, fmt.Errorf("failed to send json response: %w", err))
 		return
 	}

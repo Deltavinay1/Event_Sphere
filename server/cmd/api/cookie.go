@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"time"
 
@@ -52,7 +51,7 @@ func setCookie(w http.ResponseWriter, name, value string, cookieType token.Cooki
 		return ErrInvalidCookieType
 	}
 
-	fmt.Printf("Setting cookie %s with value %s and max age %d hours\n", name, value, maxAge)
+	// fmt.Printf("Setting cookie %s with value %s and max age %d hours\n", name, value, maxAge)
 
 	c := &http.Cookie{
 		Name:     name,

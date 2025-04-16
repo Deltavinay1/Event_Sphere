@@ -24,6 +24,14 @@ type Storage struct {
 		Delete(context.Context, int64) error
 	}
 
+	Users interface {
+		Create(context.Context, *User) error
+		GetByID(context.Context, int64) (*User, error)
+		GetByEmail(context.Context, string) (*User, error)
+		Update(context.Context, *User) error
+		Delete(context.Context, int64) error
+	}
+
 	Events interface {
 		Create(context.Context, *Event) error
 		GetByID(context.Context, int64) (*Event, error)
@@ -38,5 +46,6 @@ func New(db *sql.DB) Storage {
 		Admins:  &AdminStore{db},
 		Clients: &ClientStore{db},
 		Events:  &EventStore{db},
+		Users:   &UserStore{db},
 	}
 }

@@ -4,9 +4,14 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { useEffect } from "react";
 // import { googleLogout, useGoogleLogin } from "@react-oauth/google";
 // import useClient from "../store/client.ts";
+import apiClient, { LoginPayload } from "../api/index.ts";
+import { toast } from "sonner";
+import { useRole } from "../store/index.ts";
+import { Role } from "../data/siteConfig.ts";
 
 function Navbar() {
-	const { loginWithRedirect, logout, isAuthenticated, user } = useAuth0();
+	const { loginWithPopup, logout, isAuthenticated, user } = useAuth0();
+	const { setRole } = useRole();
 
 	// const { isAuthenticated, setIsAuthenticated } = useClient();
 
@@ -17,18 +22,27 @@ function Navbar() {
 	// });
 
 	const loginClient = () => {
-		loginWithRedirect();
+		loginWithPopup();
 		// googleLogin();
 		// setIsAuthenticated(true);
 	};
 
-	const logoutClient = () => {
+	const logoutClient = async () => {
 		console.log(`Logging out client: ${user}`);
-		logout({
-			logoutParams: {
-				returnTo: window.location.origin + "/client",
-			},
-		});
+		apiClient.Client.logout()
+			.then(() => {
+				logout({
+					logoutParams: {
+						returnTo: window.location.origin + "/client",
+					},
+				});
+
+				setRole(null);
+			})
+			.catch((error) => {
+				toast.error("Logout failed");
+				console.error("Error logging out:", error);
+			});
 
 		// googleLogout();
 		// setIsAuthenticated(false);
@@ -36,7 +50,37 @@ function Navbar() {
 	};
 
 	useEffect(() => {
-		isAuthenticated ? console.log(user) : null;
+		if (!isAuthenticated) {
+			return;
+		}
+
+		const loginClient = async () => {
+			if (!user || !user.email || !user.name) {
+				return;
+			}
+
+			const payload: LoginPayload = {
+				email: user.email,
+				full_name: user.name,
+				profile_pic: user.picture || "",
+			};
+
+			await apiClient.Client.login(payload);
+		};
+
+		loginClient()
+			.then(() => {
+				toast.success("Login successful");
+				setRole(Role.Client);
+			})
+			.catch((error) => {
+				console.error("Login failed:", error);
+				logout({
+					logoutParams: {
+						returnTo: window.location.origin + "/client",
+					},
+				});
+			});
 	}, [isAuthenticated]);
 
 	return (

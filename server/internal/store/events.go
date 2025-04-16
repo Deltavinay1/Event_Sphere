@@ -31,7 +31,7 @@ type Event struct {
 
 func (s *EventStore) Create(ctx context.Context, event *Event) error {
 	query := `
-		INSERT INTO events (title, description, location, event_time, duration_in_minutes, capacity, category, booking_price, banner_pic, organisation, creator_id, contact_person_name, contact_person_phone_number
+		INSERT INTO events (title, description, location, event_time, duration_in_minutes, capacity, category, booking_price, banner_pic, organisation, creator_id, contact_person_name, contact_person_phone_number)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
 		RETURNING id, status, created_at, version;
 	`

@@ -20,48 +20,64 @@ func getFileUrlFromCtx(r *http.Request) string {
 	return url
 }
 
-type createEventPayload struct {
-	Title                    string  `json:"title"`
-	Description              string  `json:"description"`
-	Location                 string  `json:"location"`
-	EventTime                string  `json:"event_time"`
-	DurationInMinutes        int64   `json:"duration_in_minutes"`
-	Capacity                 int     `json:"capacity"`
-	Category                 string  `json:"category"`
-	BookingPrice             float64 `json:"booking_price"`
-	BannerPic                string  `json:"banner_pic"`
-	Organisation             string  `json:"organisation"`
-	CreatorID                int64   `json:"creator_id"`
-	ContactPersonName        string  `json:"contact_person_name"`
-	ContactPersonPhoneNumber string  `json:"contact_person_phone_number"`
-}
+// type createEventPayload struct {
+// 	Title                    string  `json:"title"`
+// 	Description              string  `json:"description"`
+// 	Location                 string  `json:"location"`
+// 	EventTime                string  `json:"event_time"`
+// 	DurationInMinutes        int64   `json:"duration_in_minutes"`
+// 	Capacity                 int     `json:"capacity"`
+// 	Category                 string  `json:"category"`
+// 	BookingPrice             float64 `json:"booking_price"`
+// 	BannerPic                string  `json:"banner_pic"`
+// 	Organisation             string  `json:"organisation"`
+// 	CreatorID                int64   `json:"creator_id"`
+// 	ContactPersonName        string  `json:"contact_person_name"`
+// 	ContactPersonPhoneNumber string  `json:"contact_person_phone_number"`
+// }
 
 func (app *application) createEventHandler(w http.ResponseWriter, r *http.Request) {
-	var payload createEventPayload
 
 	ctx := r.Context()
 
-	if err := readJSON(w, r, &payload); err != nil {
-		app.badRequestResponse(w, r, err)
+	fileUrl := getFileUrlFromCtx(r)
+	client := getClientFromCtx(r)
+
+	durationInMinutes, err := strconv.ParseInt(r.FormValue("duration_in_minutes"), 10, 64)
+
+	if err != nil {
+		app.badRequestResponse(w, r, fmt.Errorf("invalid duration_in_minutes: %w", err))
 		return
 	}
 
-	fileUrl := getFileUrlFromCtx(r)
+	capacity, err := strconv.ParseInt(r.FormValue("duration_in_minutes"), 10, 64)
+
+	if err != nil {
+		app.badRequestResponse(w, r, fmt.Errorf("invalid capacity: %w", err))
+		return
+	}
+
+	bookingPrice, err := strconv.ParseFloat(r.FormValue("booking_price"), 64)
+
+	if err != nil {
+		app.badRequestResponse(w, r, fmt.Errorf("invalid booking price: %w", err))
+		return
+	}
 
 	event := &store.Event{
-		Title:                    payload.Title,
-		Description:              payload.Description,
-		Location:                 payload.Location,
-		EventTime:                payload.EventTime,
-		DurationInMinutes:        payload.DurationInMinutes,
-		Capacity:                 payload.Capacity,
-		Category:                 payload.Category,
-		BookingPrice:             payload.BookingPrice,
+		Title:                    r.FormValue("title"),
+		Description:              r.FormValue("description"),
+		Location:                 r.FormValue("location"),
+		EventTime:                r.FormValue("event_time"),
+		DurationInMinutes:        durationInMinutes,
+		Capacity:                 int(capacity),
+		Category:                 r.FormValue("category"),
+		BookingPrice:             bookingPrice,
 		BannerPic:                fileUrl,
-		Organisation:             payload.Organisation,
-		CreatorID:                1,
-		ContactPersonName:        payload.ContactPersonName,
-		ContactPersonPhoneNumber: payload.ContactPersonPhoneNumber,
+		Organisation:             r.FormValue("organisation"),
+		CreatorID:                client.ID,
+		ContactPersonName:        r.FormValue("contact_person_name"),
+		ContactPersonPhoneNumber: r.FormValue("contact_person_phone_number"),
 	}
 
 	if err := app.store.Events.Create(ctx, event); err != nil {
@@ -165,6 +181,7 @@ func (app *application) getEventsHandler(w http.ResponseWriter, r *http.Request)
 			return
 		}
 
+		return
 	}
 
 	client := getClientFromCtx(r)

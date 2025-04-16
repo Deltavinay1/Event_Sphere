@@ -1,3 +1,9 @@
+export enum Role {
+	Admin = "admin",
+	Client = "client",
+	User = "user",
+}
+
 export type User = {
 	user_id: number;
 	email: string;
@@ -38,18 +44,19 @@ export enum Category {
 }
 
 export type Event = {
-	event_id: number;
+	id?: number;
 	title: string;
 	description: string;
 	location: string;
-	start_time: Date;
+	event_time: Date;
 	duration_in_minutes: number;
 	capacity?: number;
 	category: Category;
 	booking_price: number;
-	banner_pic?: string;
+	banner_pic?: string | File;
 	organisation?: string;
 	creator_id?: number;
+	status: "draft" | "published" | "cancelled";
 	contact_person_name?: string;
 	contact_person_phone_number?: string;
 };
