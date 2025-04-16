@@ -36,16 +36,26 @@ type Storage struct {
 		Create(context.Context, *Event) error
 		GetByID(context.Context, int64) (*Event, error)
 		Update(context.Context, *Event) error
+		GetPublished(context.Context) ([]*Event, error)
 		Delete(context.Context, int64) error
 		GetByCreatorID(context.Context, int64) ([]*Event, error)
+	}
+
+	Bookings interface {
+		Create(context.Context, *Booking) error
+		GetByUserID(context.Context, int64) ([]*Booking, error)
+		GetByEventID(context.Context, int64) ([]*Booking, error)
+		GetByUserAndEventID(context.Context, int64, int64) (*Booking, error)
+		Delete(context.Context, *Booking) error
 	}
 }
 
 func New(db *sql.DB) Storage {
 	return Storage{
-		Admins:  &AdminStore{db},
-		Clients: &ClientStore{db},
-		Events:  &EventStore{db},
-		Users:   &UserStore{db},
+		Admins:   &AdminStore{db},
+		Clients:  &ClientStore{db},
+		Events:   &EventStore{db},
+		Users:    &UserStore{db},
+		Bookings: &BookingStore{db},
 	}
 }

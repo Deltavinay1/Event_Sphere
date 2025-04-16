@@ -106,7 +106,21 @@ func (app *application) mount() http.Handler {
 				r.Post("/", app.createEventHandler)
 			})
 
+			r.Group(func(r chi.Router) {
+				r.Use(app.adminAuthMiddleware)
+				r.Post("/publish/{id}", app.publishEventHandler)
+				r.Post("/reject/{id}", app.rejectEventHandler)
+			})
+
 			r.Get("/{id}", app.getEventsHandler)
+			r.Get("/published", app.getPublishedEventsHandler)
+		})
+
+		r.Route("/booking", func(r chi.Router) {
+			r.Group(func(r chi.Router) {
+				r.Use(app.userAuthMiddleware)
+				r.Post("/{id}", app.createBookingHandler)
+			})
 		})
 	})
 

@@ -201,3 +201,99 @@ func (app *application) getEventsHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 }
+
+func (app *application) getPublishedEventsHandler(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	events, err := app.store.Events.GetPublished(ctx)
+
+	switch {
+	case err == sql.ErrNoRows:
+		app.notFoundResponse(w, r, fmt.Errorf("events not found: %w", err))
+		return
+	case err != nil:
+		app.internalServerError(w, r, fmt.Errorf("error getting events: %w", err))
+		return
+	}
+
+	if err := app.jsonResponse(w, http.StatusOK, events); err != nil {
+		app.internalServerError(w, r, fmt.Errorf("error sending json response: %w", err))
+		return
+	}
+}
+
+func (app *application) publishEventHandler(w http.ResponseWriter, r *http.Request) {
+	eventID := chi.URLParam(r, "id")
+
+	ctx := r.Context()
+
+	eventIDAsInt64, err := strconv.ParseInt(eventID, 10, 64)
+
+	if err != nil {
+		app.badRequestResponse(w, r, fmt.Errorf("invalid event id: %w", err))
+		return
+	}
+
+	event, err := app.store.Events.GetByID(ctx, eventIDAsInt64)
+
+	if err != nil {
+		app.notFoundResponse(w, r, fmt.Errorf("event not found: %w", err))
+		return
+	}
+
+	if event.Status == store.EventStatusPublished {
+		app.badRequestResponse(w, r, fmt.Errorf("event already published"))
+		return
+	}
+
+	event.Status = store.EventStatusPublished
+
+	if err := app.store.Events.Update(ctx, event); err != nil {
+		app.internalServerError(w, r, fmt.Errorf("error updating event: %w", err))
+		return
+	}
+
+	if err := app.jsonResponse(w, http.StatusOK, "event published successfully"); err != nil {
+		app.internalServerError(w, r, fmt.Errorf("error sending json response: %w", err))
+		return
+	}
+
+}
+
+func (app *application) rejectEventHandler(w http.ResponseWriter, r *http.Request) {
+	eventID := chi.URLParam(r, "id")
+
+	ctx := r.Context()
+
+	eventIDAsInt64, err := strconv.ParseInt(eventID, 10, 64)
+
+	if err != nil {
+		app.badRequestResponse(w, r, fmt.Errorf("invalid event id: %w", err))
+		return
+	}
+
+	event, err := app.store.Events.GetByID(ctx, eventIDAsInt64)
+
+	if err != nil {
+		app.notFoundResponse(w, r, fmt.Errorf("event not found: %w", err))
+		return
+	}
+
+	if event.Status == store.EventStatusCancelled {
+		app.badRequestResponse(w, r, fmt.Errorf("event already cancelled"))
+		return
+	}
+
+	event.Status = store.EventStatusCancelled
+
+	if err := app.store.Events.Update(ctx, event); err != nil {
+		app.internalServerError(w, r, fmt.Errorf("error updating event: %w", err))
+		return
+	}
+
+	if err := app.jsonResponse(w, http.StatusOK, "event cancelled successfully"); err != nil {
+		app.internalServerError(w, r, fmt.Errorf("error sending json response: %w", err))
+		return
+	}
+
+}
