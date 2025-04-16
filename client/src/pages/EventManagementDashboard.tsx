@@ -1,13 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
 	Clock,
 	Check,
 	X,
 	Calendar,
 	Eye,
-	ChevronLeft,
-	ChevronRight,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 // Type Definitions
 interface Event {
@@ -18,7 +17,7 @@ interface Event {
 	location: string;
 	start_time: Date;
 	duration_in_minutes: number;
-	status: "approved" | "pending" | "rejected";
+	status: "approved" | "rejected";
 	booking_price: number;
 	organisation?: string;
 	submitted_by?: string;
@@ -26,14 +25,12 @@ interface Event {
 }
 
 const AdminEventDashboard: React.FC = () => {
-	const [activeTab, setActiveTab] = useState<
-		"pending" | "approved" | "rejected"
-	>("pending");
-	const [currentPage, setCurrentPage] = useState(1);
-	const eventsPerPage = 6;
+	const [activeTab, setActiveTab] = useState<"approved" | "rejected">("approved");
+	const [events, setEvents] = useState<Event[]>([]);
+	const navigate = useNavigate();
 
-	// Sample events data with status
-	const events: Event[] = [
+	// Initial events data
+	const initialEvents: Event[] = [
 		{
 			id: 1,
 			title: "Summer Music Festival 2025",
@@ -44,7 +41,7 @@ const AdminEventDashboard: React.FC = () => {
 			location: "Central Park, NY",
 			booking_price: 149,
 			category: "Music",
-			status: "pending",
+			status: "approved",
 			organisation: "Global Music Events",
 			submitted_by: "John Doe",
 			submission_date: new Date("Mar 20, 2025"),
@@ -59,7 +56,7 @@ const AdminEventDashboard: React.FC = () => {
 			location: "Convention Center, SF",
 			booking_price: 299,
 			category: "Conference",
-			status: "approved",
+			status: "rejected",
 			organisation: "Tech Innovators Inc.",
 			submitted_by: "Jane Smith",
 			submission_date: new Date("Feb 15, 2025"),
@@ -81,34 +78,22 @@ const AdminEventDashboard: React.FC = () => {
 		},
 	];
 
+	useEffect(() => {
+		// Load events from localStorage or initialize with default events
+		const savedEvents = localStorage.getItem('adminEvents');
+		if (savedEvents) {
+			setEvents(JSON.parse(savedEvents));
+		} else {
+			setEvents(initialEvents);
+			localStorage.setItem('adminEvents', JSON.stringify(initialEvents));
+		}
+	}, []);
+
 	// Filter events based on active tab
 	const filteredEvents = events.filter((event) => event.status === activeTab);
 
-	// Pagination Logic
-	const indexOfLastEvent = currentPage * eventsPerPage;
-	const indexOfFirstEvent = indexOfLastEvent - eventsPerPage;
-	const currentEvents = filteredEvents.slice(
-		indexOfFirstEvent,
-		indexOfLastEvent
-	);
-
-	const totalPages = Math.ceil(filteredEvents.length / eventsPerPage);
-
-	const handlePageChange = (pageNumber: number) => {
-		setCurrentPage(pageNumber);
-	};
-
-	const handleStatusChange = (
-		event: Event,
-		newStatus: "approved" | "rejected"
-	) => {
-		// In a real application, this would trigger an API call to update the event status
-		const index = events.findIndex((e) => e.id === event.id);
-		if (index !== -1) {
-			events[index].status = newStatus;
-		}
-		// Refresh the current view
-		setActiveTab(activeTab);
+	const handleEventClick = (eventId: number) => {
+		navigate(`/admin/event/${eventId}`);
 	};
 
 	return (
@@ -120,19 +105,7 @@ const AdminEventDashboard: React.FC = () => {
 				<div className="flex mb-8 border-b">
 					<button
 						className={`px-4 py-2 flex items-center ${
-							activeTab === "pending"
-								? "border-b-2 border-blue-600 text-blue-600"
-								: "text-gray-600"
-						}`}
-						onClick={() => setActiveTab("pending")}
-					>
-						<Clock className="mr-2" /> Pending Review
-					</button>
-					<button
-						className={`px-4 py-2 flex items-center ${
-							activeTab === "approved"
-								? "border-b-2 border-blue-600 text-blue-600"
-								: "text-gray-600"
+							activeTab === "approved" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"
 						}`}
 						onClick={() => setActiveTab("approved")}
 					>
@@ -140,9 +113,7 @@ const AdminEventDashboard: React.FC = () => {
 					</button>
 					<button
 						className={`px-4 py-2 flex items-center ${
-							activeTab === "rejected"
-								? "border-b-2 border-blue-600 text-blue-600"
-								: "text-gray-600"
+							activeTab === "rejected" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"
 						}`}
 						onClick={() => setActiveTab("rejected")}
 					>
@@ -152,10 +123,11 @@ const AdminEventDashboard: React.FC = () => {
 
 				{/* Events Grid */}
 				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-					{currentEvents.map((event) => (
+					{filteredEvents.map((event) => (
 						<div
 							key={event.id}
-							className="bg-white rounded-xl border shadow-sm hover:shadow-md transition-shadow"
+							className="bg-white rounded-xl border shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+							onClick={() => handleEventClick(event.id)}
 						>
 							<div className="p-5">
 								<h2 className="text-xl font-bold mb-2">{event.title}</h2>
@@ -172,73 +144,14 @@ const AdminEventDashboard: React.FC = () => {
 								<div className="text-gray-500 text-sm mb-4">
 									{event.description}
 								</div>
-								<div className="flex justify-between items-center">
-									{activeTab === "pending" && (
-										<>
-											<button
-												className="flex items-center px-3 py-2 border border-green-500 text-green-500 rounded hover:bg-green-50 mr-2"
-												onClick={() => handleStatusChange(event, "approved")}
-											>
-												<Check className="mr-2" /> Approve
-											</button>
-											<button
-												className="flex items-center px-3 py-2 border border-red-500 text-red-500 rounded hover:bg-red-50"
-												onClick={() => handleStatusChange(event, "rejected")}
-											>
-												<X className="mr-2" /> Reject
-											</button>
-										</>
-									)}
-									{(activeTab === "approved" || activeTab === "rejected") && (
-										<button className="flex items-center px-3 py-2 border border-blue-500 text-blue-500 rounded hover:bg-blue-50">
-											<Eye className="mr-2" /> View Details
-										</button>
-									)}
+								<div className="flex justify-end">
+									<button className="flex items-center px-3 py-2 border border-blue-500 text-blue-500 rounded hover:bg-blue-50">
+										<Eye className="mr-2" /> View Details
+									</button>
 								</div>
 							</div>
 						</div>
 					))}
-				</div>
-
-				{/* Pagination */}
-				<div className="flex justify-center items-center mt-12 space-x-4">
-					<button
-						className={`flex items-center px-4 py-2 border rounded ${
-							currentPage === 1
-								? "text-gray-300 cursor-not-allowed"
-								: "hover:bg-gray-100"
-						}`}
-						disabled={currentPage === 1}
-						onClick={() => handlePageChange(currentPage - 1)}
-					>
-						<ChevronLeft className="mr-2" /> Previous
-					</button>
-					<div className="flex space-x-2">
-						{[...Array(totalPages)].map((_, index) => (
-							<button
-								key={index}
-								onClick={() => handlePageChange(index + 1)}
-								className={`h-10 w-10 rounded-full ${
-									currentPage === index + 1
-										? "bg-blue-600 text-white"
-										: "bg-gray-200 text-gray-700"
-								}`}
-							>
-								{index + 1}
-							</button>
-						))}
-					</div>
-					<button
-						className={`flex items-center px-4 py-2 border rounded ${
-							currentPage === totalPages
-								? "text-gray-300 cursor-not-allowed"
-								: "hover:bg-gray-100"
-						}`}
-						disabled={currentPage === totalPages}
-						onClick={() => handlePageChange(currentPage + 1)}
-					>
-						Next <ChevronRight className="mr-2" />
-					</button>
 				</div>
 			</main>
 		</div>

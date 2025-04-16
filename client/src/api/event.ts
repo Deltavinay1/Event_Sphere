@@ -20,9 +20,15 @@ const getByID = async (id: number): Promise<EventType> => {
 	return response.data.data;
 };
 
+const getPublished = async (): Promise<EventType[]> => {
+	const response = await axios.get(`${baseURL}/published`);
+	return response.data.data;
+};
+
 const Event = {
 	create,
 	getByID,
+	getPublished,
 };
 
 export default Event;
