@@ -66,3 +66,62 @@ func (app *application) createBookingHandler(w http.ResponseWriter, r *http.Requ
 	// user is already booked for the event
 	app.badRequestResponse(w, r, fmt.Errorf("user already booked for the event"))
 }
+
+func (app *application) getAllBookingsByUserHandler(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	user := getUserFromCtx(r)
+
+	bookings, err := app.store.Bookings.GetByUserID(ctx, user.ID)
+
+	if err != nil {
+		if err == store.ErrNotFound {
+			app.badRequestResponse(w, r, fmt.Errorf("no bookings found for user: %w", err))
+			return
+		}
+		app.internalServerError(w, r, err)
+		return
+	}
+
+	if len(bookings) == 0 {
+		app.badRequestResponse(w, r, fmt.Errorf("no bookings found for user"))
+		return
+	}
+
+	if err := app.jsonResponse(w, http.StatusOK, bookings); err != nil {
+		app.internalServerError(w, r, err)
+		return
+	}
+}
+
+func (app *application) getAllBookingsByEventHandler(w http.ResponseWriter, r *http.Request) {
+	eventID := chi.URLParam(r, "event-id")
+
+	eventIDAsInt64, err := strconv.ParseInt(eventID, 10, 64)
+
+	if err != nil {
+		app.badRequestResponse(w, r, fmt.Errorf("invalid event ID: %w", err))
+		return
+	}
+
+	ctx := r.Context()
+
+	bookings, err := app.store.Bookings.GetByEventID(ctx, eventIDAsInt64)
+
+	if err != nil {
+		if err == store.ErrNotFound {
+			app.badRequestResponse(w, r, fmt.Errorf("no bookings found for event: %w", err))
+			return
+		}
+	}
+
+	if len(bookings) == 0 {
+		app.badRequestResponse(w, r, fmt.Errorf("no bookings found for event"))
+		return
+	}
+
+	if err := app.jsonResponse(w, http.StatusOK, bookings); err != nil {
+		app.internalServerError(w, r, err)
+		return
+	}
+}

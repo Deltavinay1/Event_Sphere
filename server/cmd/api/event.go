@@ -297,3 +297,37 @@ func (app *application) rejectEventHandler(w http.ResponseWriter, r *http.Reques
 	}
 
 }
+
+func (app *application) getAllByClientIDHandler(w http.ResponseWriter, r *http.Request) {
+	clientID := chi.URLParam(r, "client-id")
+
+	ctx := r.Context()
+
+	clientIDAsInt64, err := strconv.ParseInt(clientID, 10, 64)
+
+	if err != nil {
+		app.badRequestResponse(w, r, fmt.Errorf("error converitng client id to int64: %w", err))
+		return
+	}
+
+	events, err := app.store.Events.GetByCreatorID(ctx, clientIDAsInt64)
+
+	if err != nil {
+		if err == store.ErrNotFound {
+			app.notFoundResponse(w, r, fmt.Errorf("events not found: %w", err))
+			return
+		}
+
+		app.internalServerError(w, r, fmt.Errorf("error getting events: %w", err))
+	}
+
+	if len(events) == 0 {
+		app.notFoundResponse(w, r, fmt.Errorf("events not found"))
+		return
+	}
+
+	if err := app.jsonResponse(w, http.StatusOK, events); err != nil {
+		app.internalServerError(w, r, fmt.Errorf("error sending json response: %w", err))
+		return
+	}
+}
