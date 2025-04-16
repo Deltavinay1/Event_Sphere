@@ -3,12 +3,12 @@ import { Admin } from "../data/siteConfig.ts";
 
 type Store = {
 	admin: Admin | null;
-	setUser: (admin: Admin | null) => void;
+	setAdmin: (admin: Admin | null) => void;
 };
 
 const store = create<Store>((set) => ({
 	admin: null,
-	setUser: (admin) => set({ admin }),
+	setAdmin: (admin) => set({ admin }),
 }));
 
 export default store;

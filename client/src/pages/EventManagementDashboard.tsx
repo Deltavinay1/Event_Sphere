@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Check, X, Calendar, Eye, Clock as PendingIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import apiClient from "../api/index.ts";
 
 // Type Definitions
 interface Event {
@@ -22,82 +23,26 @@ const AdminEventDashboard: React.FC = () => {
 	const [activeTab, setActiveTab] = useState<
 		"approved" | "rejected" | "pending"
 	>("pending");
-	const [events, setEvents] = useState<Event[]>([]);
+	const [events, setEvents] = useState<>([]);
 	const navigate = useNavigate();
 
-	// Initial events data
-	const initialEvents: Event[] = [
-		{
-			id: 1,
-			title: "Summer Music Festival 2025",
-			description:
-				"Join us for three days of amazing music performances from top artists around the world.",
-			start_time: new Date("Jun 15-17, 2025"),
-			duration_in_minutes: 30,
-			location: "Central Park, NY",
-			booking_price: 149,
-			category: "Music",
-			status: "approved",
-			organisation: "Global Music Events",
-			submitted_by: "John Doe",
-			submission_date: new Date("Mar 20, 2025"),
-		},
-		{
-			id: 2,
-			title: "Tech Conference 2025",
-			description:
-				"The biggest tech conference of the year with speakers from leading tech companies.",
-			start_time: new Date("Aug 10-12, 2025"),
-			duration_in_minutes: 30,
-			location: "Convention Center, SF",
-			booking_price: 299,
-			category: "Conference",
-			status: "rejected",
-			organisation: "Tech Innovators Inc.",
-			submitted_by: "Jane Smith",
-			submission_date: new Date("Feb 15, 2025"),
-		},
-		{
-			id: 3,
-			title: "Art Exhibition 2025",
-			description:
-				"A curated exhibition showcasing emerging artists from around the world.",
-			start_time: new Date("Sep 5-7, 2025"),
-			duration_in_minutes: 30,
-			location: "Modern Art Museum, LA",
-			booking_price: 79,
-			category: "Art",
-			status: "pending",
-			organisation: "Creative Spaces Gallery",
-			submitted_by: "Emily Wong",
-			submission_date: new Date("Jan 10, 2025"),
-		},
-		{
-			id: 4,
-			title: "Food Festival 2025",
-			description:
-				"Experience culinary delights from around the world at our annual food festival.",
-			start_time: new Date("Jul 20-22, 2025"),
-			duration_in_minutes: 30,
-			location: "Downtown Square, Chicago",
-			booking_price: 99,
-			category: "Food",
-			status: "pending",
-			organisation: "Foodie Events Co.",
-			submitted_by: "Mike Johnson",
-			submission_date: new Date("Mar 25, 2025"),
-		},
-	];
-
 	useEffect(() => {
+		const fetchAllEvents = async () => {
+			const response = await apiClient.Event.getAll();
+
+			console.log("All events: ", response);
+		};
+
+		fetchAllEvents();
+
 		// Load events from localStorage or initialize with default events
-		const savedEvents = localStorage.getItem("adminEvents");
-		if (savedEvents) {
-			setEvents(JSON.parse(savedEvents));
-		} else {
-			setEvents(initialEvents);
-			localStorage.setItem("adminEvents", JSON.stringify(initialEvents));
-		}
+		// const savedEvents = localStorage.getItem("adminEvents");
+		// if (savedEvents) {
+		// 	setEvents(JSON.parse(savedEvents));
+		// } else {
+		// 	setEvents(initialEvents);
+		// 	localStorage.setItem("adminEvents", JSON.stringify(initialEvents));
+		// }
 	}, []);
 
 	// Filter events based on active tab
@@ -146,7 +91,7 @@ const AdminEventDashboard: React.FC = () => {
 					</button>
 				</div>
 
-				{/* Events Grid */}
+				{/* Events Grid
 				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 					{filteredEvents.map((event) => (
 						<div
@@ -177,7 +122,7 @@ const AdminEventDashboard: React.FC = () => {
 							</div>
 						</div>
 					))}
-				</div>
+				</div> */}
 			</main>
 		</div>
 	);

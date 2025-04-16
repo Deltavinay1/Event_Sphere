@@ -9,7 +9,7 @@ export type User = {
 	email: string;
 	full_name: string;
 	profile_pic?: string;
-	auto_token?: string;
+	refresh_token?: string;
 };
 
 export type Client = {
@@ -20,15 +20,11 @@ export type Client = {
 	profile_pic?: string;
 	organisation?: string;
 	upi_id?: number;
-	auto_token?: string;
+	refresh_token?: string;
 };
 
 export type Admin = {
-	admin_id: number;
 	email: string;
-	full_name: string;
-	profile_pic?: string;
-	auto_token?: string;
 };
 
 export enum Category {

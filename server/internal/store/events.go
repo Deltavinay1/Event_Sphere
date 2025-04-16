@@ -281,7 +281,7 @@ type orderedEnvelope struct {
 
 func (s EventStore) GetAll(ctx context.Context) (*orderedEnvelope, error) {
 	query := `
-		SELECT * FROM events
+		SELECT id, title, description, location, event_time, duration_in_minutes, capacity, category, booking_price, banner_pic, organisation, creator_id, contact_person_name, contact_person_phone_number, status, created_at, version, number_of_bookings FROM events
 		ORDER BY created_at DESC;
 	`
 

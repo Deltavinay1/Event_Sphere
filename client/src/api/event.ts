@@ -25,10 +25,27 @@ const getPublished = async (): Promise<EventType[]> => {
 	return response.data.data;
 };
 
+type AllEventsResponse = {
+	pending?: Array<EventType>;
+	published?: Array<EventType>;
+	cancelled?: Array<EventType>;
+};
+
+const getAll = async (): Promise<AllEventsResponse | null> => {
+	const response = await axios.get(`${baseURL}`);
+
+	if (response.status !== 200) {
+		return null;
+	}
+
+	return response.data.data;
+};
+
 const Event = {
 	create,
 	getByID,
 	getPublished,
+	getAll,
 };
 
 export default Event;

@@ -1,14 +1,36 @@
 import React, { useState } from "react";
 import { Lock, User, LogIn, Calendar } from "lucide-react";
+import apiClient, { AdminLoginPayload } from "../api/index.ts";
+import { toast } from "sonner";
+import { useNavigate } from "react-router";
+import { useAdmin } from "../store/index.ts";
 
 const AdminLoginPage: React.FC = () => {
+	const navigate = useNavigate();
+	const { setAdmin } = useAdmin();
+
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 
-	const handleSubmit = (e: React.FormEvent) => {
+	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		// Implement login logic here
 		console.log("Login attempt", { email, password });
+
+		const payload: AdminLoginPayload = {
+			email,
+			password,
+		};
+
+		try {
+			const response = await apiClient.Admin.login(payload);
+			setAdmin(response ? response.email : null);
+			toast.success("Login successful");
+			navigate("/admin/dashboard");
+		} catch (error) {
+			toast.error("Login failed. Please check your credentials. Error: ");
+			console.log(`Login error: `, error);
+		}
 	};
 
 	return (
