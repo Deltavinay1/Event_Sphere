@@ -5,6 +5,7 @@ import {
 	X,
 	Calendar,
 	Eye,
+	Clock as PendingIcon,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -17,7 +18,7 @@ interface Event {
 	location: string;
 	start_time: Date;
 	duration_in_minutes: number;
-	status: "approved" | "rejected";
+	status: "approved" | "rejected" | "pending";
 	booking_price: number;
 	organisation?: string;
 	submitted_by?: string;
@@ -25,7 +26,7 @@ interface Event {
 }
 
 const AdminEventDashboard: React.FC = () => {
-	const [activeTab, setActiveTab] = useState<"approved" | "rejected">("approved");
+	const [activeTab, setActiveTab] = useState<"approved" | "rejected" | "pending">("pending");
 	const [events, setEvents] = useState<Event[]>([]);
 	const navigate = useNavigate();
 
@@ -71,10 +72,25 @@ const AdminEventDashboard: React.FC = () => {
 			location: "Modern Art Museum, LA",
 			booking_price: 79,
 			category: "Art",
-			status: "rejected",
+			status: "pending",
 			organisation: "Creative Spaces Gallery",
 			submitted_by: "Emily Wong",
 			submission_date: new Date("Jan 10, 2025"),
+		},
+		{
+			id: 4,
+			title: "Food Festival 2025",
+			description:
+				"Experience culinary delights from around the world at our annual food festival.",
+			start_time: new Date("Jul 20-22, 2025"),
+			duration_in_minutes: 30,
+			location: "Downtown Square, Chicago",
+			booking_price: 99,
+			category: "Food",
+			status: "pending",
+			organisation: "Foodie Events Co.",
+			submitted_by: "Mike Johnson",
+			submission_date: new Date("Mar 25, 2025"),
 		},
 	];
 
@@ -103,6 +119,14 @@ const AdminEventDashboard: React.FC = () => {
 
 				{/* Tabs */}
 				<div className="flex mb-8 border-b">
+					<button
+						className={`px-4 py-2 flex items-center ${
+							activeTab === "pending" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"
+						}`}
+						onClick={() => setActiveTab("pending")}
+					>
+						<PendingIcon className="mr-2" /> Pending Events
+					</button>
 					<button
 						className={`px-4 py-2 flex items-center ${
 							activeTab === "approved" ? "border-b-2 border-blue-600 text-blue-600" : "text-gray-600"
