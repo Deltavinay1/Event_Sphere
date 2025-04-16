@@ -5,6 +5,7 @@ import AdminLoginPage from "./AdminLoginPage.tsx";
 import EventManagementDashboard from "./EventManagementDashboard.tsx";
 import EventDetails from "./EventDetails.tsx";
 import EventDetailsForClient from "./EventDetailsForClient.tsx";
+import EventDetailsAdmin from "./EventDetailsAdmin.tsx";
 
 export {
 	Home,
@@ -14,4 +15,5 @@ export {
 	EventManagementDashboard,
 	EventDetails,
 	EventDetailsForClient,
+	EventDetailsAdmin,
 };
