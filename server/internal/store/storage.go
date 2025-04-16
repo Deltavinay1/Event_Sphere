@@ -39,6 +39,7 @@ type Storage struct {
 		GetPublished(context.Context) ([]*Event, error)
 		Delete(context.Context, int64) error
 		GetByCreatorID(context.Context, int64) ([]*Event, error)
+		GetAll(context.Context) (*orderedEnvelope, error)
 	}
 
 	Bookings interface {

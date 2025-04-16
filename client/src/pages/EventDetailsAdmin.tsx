@@ -10,6 +10,7 @@ import {
 	Phone,
 	ChevronLeft,
 	AlertCircle,
+	IndianRupeeIcon,
 } from "lucide-react";
 import { useParams, useNavigate } from "react-router";
 import apiClient from "../api";
@@ -64,17 +65,17 @@ const EventDetailsForClient: React.FC = () => {
 	const handleStatusUpdate = async (newStatus: "approved" | "rejected") => {
 		try {
 			// Get current events from localStorage
-			const savedEvents = localStorage.getItem('adminEvents');
+			const savedEvents = localStorage.getItem("adminEvents");
 			if (savedEvents) {
 				const events = JSON.parse(savedEvents);
-				const updatedEvents = events.map((e: Event) => 
+				const updatedEvents = events.map((e: Event) =>
 					e.id === Number(eventId) ? { ...e, status: newStatus } : e
 				);
-				localStorage.setItem('adminEvents', JSON.stringify(updatedEvents));
+				localStorage.setItem("adminEvents", JSON.stringify(updatedEvents));
 			}
-			navigate('/admin/EventManagementDashboard');
+			navigate("/admin/EventManagementDashboard");
 		} catch (error) {
-			console.error('Error updating event status:', error);
+			console.error("Error updating event status:", error);
 		}
 	};
 
@@ -350,6 +351,14 @@ const EventDetailsForClient: React.FC = () => {
 						{/* Right Column: Status Update Actions */}
 						<div>
 							<div className="bg-gray-50 rounded-xl p-6 mb-6">
+								<div className="flex items-center mb-4">
+									<IndianRupeeIcon className="h-6 w-6 text-blue-600 mr-2" />
+									<h3 className="text-2xl font-bold text-gray-800">
+										{event?.booking_price && event?.booking_price > 0
+											? `${event?.booking_price.toFixed(2)}`
+											: "Free"}
+									</h3>
+								</div>
 								<div className="space-y-3">
 									<button
 										onClick={() => handleStatusUpdate("approved")}

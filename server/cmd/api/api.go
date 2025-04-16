@@ -108,7 +108,8 @@ func (app *application) mount() http.Handler {
 
 			r.Group(func(r chi.Router) {
 				r.Use(app.adminAuthMiddleware)
-				r.Post("/publish/{id}", app.publishEventHandler)
+				r.Get("/", app.getAllEventsHandler)
+				r.Post("/approve/{id}", app.publishEventHandler)
 				r.Post("/reject/{id}", app.rejectEventHandler)
 			})
 

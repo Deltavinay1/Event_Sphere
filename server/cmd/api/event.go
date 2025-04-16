@@ -331,3 +331,23 @@ func (app *application) getAllByClientIDHandler(w http.ResponseWriter, r *http.R
 		return
 	}
 }
+
+func (app *application) getAllEventsHandler(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	events, err := app.store.Events.GetAll(ctx)
+
+	if err != nil {
+		if err == store.ErrNotFound {
+			app.notFoundResponse(w, r, fmt.Errorf("events not found: %w", err))
+			return
+		}
+
+		app.internalServerError(w, r, fmt.Errorf("error getting events: %w", err))
+	}
+
+	if err := app.jsonResponse(w, http.StatusOK, events); err != nil {
+		app.internalServerError(w, r, fmt.Errorf("error sending json response: %w", err))
+		return
+	}
+}

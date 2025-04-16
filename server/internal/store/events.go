@@ -273,6 +273,76 @@ func (s *EventStore) GetPublished(ctx context.Context) ([]*Event, error) {
 	return events, nil
 }
 
+type orderedEnvelope struct {
+	Pending   []*Event `json:"pending"`
+	Published []*Event `json:"published"`
+	Cancelled []*Event `json:"cancelled"`
+}
+
+func (s EventStore) GetAll(ctx context.Context) (*orderedEnvelope, error) {
+	query := `
+		SELECT * FROM events
+		ORDER BY created_at DESC;
+	`
+
+	rows, err := s.db.QueryContext(
+		ctx,
+		query,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	events := &orderedEnvelope{}
+
+	for rows.Next() {
+		event := &Event{}
+
+		err := rows.Scan(
+			&event.ID,
+			&event.Title,
+			&event.Description,
+			&event.Location,
+			&event.EventTime,
+			&event.DurationInMinutes,
+			&event.Capacity,
+			&event.Category,
+			&event.BookingPrice,
+			&event.BannerPic,
+			&event.Organisation,
+			&event.CreatorID,
+			&event.ContactPersonName,
+			&event.ContactPersonPhoneNumber,
+			&event.Status,
+			&event.CreatedAt,
+			&event.Version,
+			&event.NumberOfBookings,
+		)
+
+		if err != nil {
+			return nil, err
+		}
+
+		switch event.Status {
+		case EventStatusPending:
+			events.Pending = append(events.Pending, event)
+		case EventStatusPublished:
+			events.Published = append(events.Published, event)
+		case EventStatusCancelled:
+			events.Cancelled = append(events.Cancelled, event)
+		}
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return events, nil
+}
+
 func (s *EventStore) Delete(ctx context.Context, id int64) error {
 	query := `
 		UPDATE events
