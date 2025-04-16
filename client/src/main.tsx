@@ -12,6 +12,7 @@ import {
 	EventManagementDashboard,
 	EventDetails,
 	EventDetailsForClient,
+	EventDetailsAdmin,
 } from "./pages/index.ts";
 import Test from "./pages/Test.tsx";
 import conf from "./config/config.ts";
@@ -46,6 +47,7 @@ createRoot(document.getElementById("root")!).render(
 					<Route path="admin/" element={<Base />}>
 						<Route path="" element={<AdminLoginPage />} />
 						<Route path="dashboard" element={<EventManagementDashboard />} />
+						<Route path="event/:eventId" element={<EventDetailsAdmin />} />
 					</Route>
 
 					{/* event routes */}
